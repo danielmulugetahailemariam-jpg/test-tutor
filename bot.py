@@ -62,7 +62,7 @@ SCOPES = [
 REG_HEADERS = [
     "ID", "Name", "Grade", "Phone", "Status", "Timestamp", "Telegram_ID",
     "Approved_At", "Expires_On", "Months_Paid", "Last_Alert_Day", "Stream",
-    "Referral_Code", "Referred_By", "Referral_Count", "Role", "Format", "Lang", "Username",
+    "Referral_Code", "Referred_By", "Referral_Count", "Role", "Format", "Lang", "Username", "City",
 ]
 STUDENTS_HEADERS = [
     "Student_ID", "Student_Name", "Grade", "Stream", "Format",
@@ -292,7 +292,7 @@ def referral_invite_url(ref_code: str) -> str:
 # ==============================================================================
 def find_registration_by_tg_id(reg_sheet, tg_id: int):
     for idx, row in enumerate(reg_sheet.get_all_values()[1:], start=2):
-        r = row + [""] * (19 - len(row))
+        r = row + [""] * (20 - len(row))
         if str(r[6]).strip() == str(tg_id):
             return idx, r
     return None
@@ -312,20 +312,21 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 if s[8].strip() == arg:
                     students_sheet.update_cell(idx, 7, str(user_id))
                     parent_tg = s[5].strip()
-                    p_status, p_app, p_exp, p_lang = "APPROVED", "", "", "en"
+                    p_status, p_app, p_exp, p_lang, p_city = "APPROVED", "", "", "en", ""
                     for rr in reg_rows[1:]:
-                        rp = rr + [""] * (19 - len(rr))
+                        rp = rr + [""] * (20 - len(rr))
                         if rp[6].strip() == parent_tg:
                             p_status = rp[4].strip().upper() or "NEW"
                             p_app, p_exp = rp[7], rp[8]
                             p_lang = rp[17] if rp[17] in ("en", "am", "om") else "en"
+                            p_city = rp[19].strip()
                             break
                     if not find_registration_by_tg_id(reg_sheet, user_id):
                         my_code = f"QELAL-{uuid.uuid4().hex[:5].upper()}"
                         ts = datetime.now(EAT_TZ).strftime("%Y-%m-%d %H:%M")
                         reg_sheet.append_row([
                             max(1, len(reg_rows)), s[1], s[2], "", p_status, ts, str(user_id),
-                            p_app, p_exp, "0", "-1", s[3], my_code, "", "0", "student", s[4], p_lang, tg_username,
+                            p_app, p_exp, "0", "-1", s[3], my_code, "", "0", "student", s[4], p_lang, tg_username, p_city,
                         ])
                     return s[1], s[2], parent_tg
             return None
@@ -361,7 +362,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reg_rows = reg_sheet.get_all_values()
         reg = None
         for idx, row in enumerate(reg_rows[1:], start=2):
-            r = row + [""] * (19 - len(row))
+            r = row + [""] * (20 - len(row))
             if str(r[6]).strip() == str(user_id):
                 reg = (idx, r)
                 break
@@ -381,19 +382,20 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 if not s[6].strip() and normalize_username(s[7]) == tg_username and s[5].strip() != str(user_id):
                     students_sheet.update_cell(s_idx, 7, str(user_id))
                     parent_tg = s[5].strip()
-                    p_status, p_app, p_exp, p_lang = "NEW", "", "", "en"
+                    p_status, p_app, p_exp, p_lang, p_city = "NEW", "", "", "en", ""
                     for rr in reg_rows[1:]:
-                        rp = rr + [""] * (19 - len(rr))
+                        rp = rr + [""] * (20 - len(rr))
                         if rp[6].strip() == parent_tg:
                             p_status = rp[4].strip().upper() or "NEW"
                             p_app, p_exp = rp[7], rp[8]
                             p_lang = rp[17] if rp[17] in ("en", "am", "om") else "en"
+                            p_city = rp[19].strip()
                             break
                     my_code = f"QELAL-{uuid.uuid4().hex[:5].upper()}"
                     ts = datetime.now(EAT_TZ).strftime("%Y-%m-%d %H:%M")
                     reg_sheet.append_row([
                         max(1, len(reg_rows)), s[1], s[2], "", p_status, ts, str(user_id),
-                        p_app, p_exp, "0", "-1", s[3], my_code, "", "0", "student", s[4], p_lang, tg_username,
+                        p_app, p_exp, "0", "-1", s[3], my_code, "", "0", "student", s[4], p_lang, tg_username, p_city,
                     ])
                     auto_linked = (s[1], s[2], parent_tg)
                     break
@@ -587,7 +589,7 @@ def credit_referrer_if_first_approval(reg_sheet, all_rows: list[list[str]], stud
         return None
 
     for idx, row in enumerate(all_rows[1:], start=2):
-        r = row + [""] * (19 - len(row))
+        r = row + [""] * (20 - len(row))
         if r[12].strip().upper() == referred_by and r[6].strip() != student_row[6].strip():
             new_cnt = (int(r[14]) if r[14].isdigit() else 0) + 1
             r[14] = str(new_cnt)
@@ -632,9 +634,10 @@ async def check_leads(update: Update, context: ContextTypes.DEFAULT_TYPE):
     msg = f"<b>PENDING REGISTRATIONS ({len(new_leads)}):</b>\n\n"
     buttons = []
     for row in new_leads:
-        r = row + [""] * (19 - len(row))
+        r = row + [""] * (20 - len(row))
         role_tag = "Parent" if r[15] == "parent" else "Student"
-        msg += f"• {role_tag}: <b>{html.escape(r[1])}</b> | {html.escape(r[2])} | <code>{html.escape(r[3])}</code>\n"
+        city_tag = f" | {html.escape(r[19])}" if r[19].strip() else ""
+        msg += f"• {role_tag}: <b>{html.escape(r[1])}</b> | {html.escape(r[2])}{city_tag} | <code>{html.escape(r[3])}</code>\n"
         if r[6].strip():
             buttons.append([InlineKeyboardButton(f"Approve {r[1]}", callback_data=f"approve_user:{r[6].strip()}")])
 
@@ -660,7 +663,7 @@ async def handle_student_action_callback(update: Update, context: ContextTypes.D
             expires_str = (today + timedelta(days=30)).isoformat()
             today_str = today.isoformat()
             for idx, row in enumerate(rows[1:], start=2):
-                r = row + [""] * (19 - len(row))
+                r = row + [""] * (20 - len(row))
                 if r[4].strip().upper() == "NEW" and r[6].strip():
                     ref_code = r[12] or f"QELAL-{uuid.uuid4().hex[:5].upper()}"
                     updates.append({
@@ -703,7 +706,7 @@ async def handle_student_action_callback(update: Update, context: ContextTypes.D
             reg_sheet, _ = get_sheets()
             rows = reg_sheet.get_all_values()
             for idx, row in enumerate(rows[1:], start=2):
-                r = row + [""] * (19 - len(row))
+                r = row + [""] * (20 - len(row))
                 if r[6].strip() == tg_id_str:
                     prev_months = int(r[9]) if r[9].isdigit() else 0
                     new_months = prev_months + 1
@@ -894,7 +897,7 @@ async def run_daily_billing_check(bot):
         reg_sheet, _ = get_sheets()
         updates, alerts = [], []
         for idx, row in enumerate(reg_sheet.get_all_values()[1:], start=2):
-            r = row + [""] * (19 - len(row))
+            r = row + [""] * (20 - len(row))
             status, tg_id, exp_str = r[4].strip().upper(), r[6].strip(), r[8].strip()
             if not tg_id or not exp_str or status not in ("APPROVED", "EXPIRED"):
                 continue
@@ -997,7 +1000,7 @@ async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         counts = {"APPROVED": 0, "NEW": 0, "EXPIRED": 0, "LEFT": 0, "REJECTED": 0}
         expiring_soon, total_refs = [], 0
         for row in reg_rows:
-            r = row + [""] * (19 - len(row))
+            r = row + [""] * (20 - len(row))
             st = r[4].strip().upper() or "NEW"
             counts[st] = counts.get(st, 0) + 1
             if r[14].isdigit():
@@ -1090,7 +1093,7 @@ async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reg_sheet, _ = get_sheets()
         ids = []
         for row in reg_sheet.get_all_values()[1:]:
-            r = row + [""] * (19 - len(row))
+            r = row + [""] * (20 - len(row))
             if r[6].strip() and filter_fn(r):
                 ids.append(int(r[6].strip()))
         return list(dict.fromkeys(ids))
