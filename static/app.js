@@ -23,6 +23,21 @@
     "Grade 10", "Grade 11", "Grade 12",
   ];
 
+  const ETHIOPIAN_CITIES = [
+    { value: "Bishoftu", en: "Bishoftu", am: "ቢሾፍቱ", om: "Bishooftuu" },
+    { value: "Addis Ababa", en: "Addis Ababa", am: "አዲስ አበባ", om: "Finfinnee" },
+    { value: "Adama", en: "Adama", am: "አዳማ", om: "Adaamaa" },
+    { value: "Hawassa", en: "Hawassa", am: "ሀዋሳ", om: "Hawaasaa" },
+    { value: "Bahir Dar", en: "Bahir Dar", am: "ባህር ዳር", om: "Baahir Daar" },
+    { value: "Dire Dawa", en: "Dire Dawa", am: "ድሬዳዋ", om: "Dirree Dhawaa" },
+    { value: "Jimma", en: "Jimma", am: "ጅማ", om: "Jimmaa" },
+    { value: "Gondar", en: "Gondar", am: "ጎንደር", om: "Gondar" },
+    { value: "Mekelle", en: "Mekelle", am: "መቀሌ", om: "Maqalee" },
+    { value: "Shashamane", en: "Shashamane", am: "ሻሸመኔ", om: "Shaashamannee" },
+    { value: "Dessie", en: "Dessie", am: "ደሴ", om: "Dasee" },
+    { value: "Arba Minch", en: "Arba Minch", am: "አርባ ምንጭ", om: "Arba Minch" },
+  ];
+
   // ==================== TRILINGUAL DICTIONARY (EN / AM / OM) ====================
   const I18N = {
     en: {
@@ -42,6 +57,15 @@
       fullNameStudent: "Student full name",
       fullNameParent: "Parent / Guardian full name",
       phoneLabel: "Phone number",
+      cityLabel: "City / Town where you live",
+      cityOtherBtn: "Other city...",
+      cityOtherPlaceholder: "Enter your city or town...",
+      cityPromptTitle: "Where do you live?",
+      cityPromptSub: "Tap your city so we can match nearby study groups and tutors.",
+      citySaveBtn: "Save city",
+      cityLaterBtn: "Ask later",
+      cityChangeBtn: "Change",
+      errCity: "Please select or enter the city where you live.",
       gradeLevel: "Grade level (1–12)",
       examTag68: "Ministry Exam",
       examTag12: "National Exam",
@@ -154,6 +178,7 @@
       accountTitle: "Account & Membership",
       nameLbl: "Name",
       roleLbl: "Role",
+      cityRowLbl: "City",
       statusLbl: "Status",
       tierLbl: "Access Tier",
       daysRemainLbl: "Days Left",
@@ -221,6 +246,15 @@
       fullNameStudent: "የተማሪው ሙሉ ስም",
       fullNameParent: "የወላጅ / አሳዳጊ ሙሉ ስም",
       phoneLabel: "ስልክ ቁጥር",
+      cityLabel: "የሚኖሩበት ከተማ",
+      cityOtherBtn: "ሌላ ከተማ...",
+      cityOtherPlaceholder: "የከተማዎን ስም ያስገቡ...",
+      cityPromptTitle: "የት ከተማ ነው የሚኖሩት?",
+      cityPromptSub: "የጥናት ቡድንና አስጠኚ ለማገናኘት ከተማዎን ይምረጡ።",
+      citySaveBtn: "ከተማውን አስቀምጥ",
+      cityLaterBtn: "በኋላ ጠይቀኝ",
+      cityChangeBtn: "ቀይር",
+      errCity: "እባክዎ የሚኖሩበትን ከተማ ይምረጡ ወይም ያስገቡ።",
       gradeLevel: "ክፍል (1ኛ–12ኛ)",
       examTag68: "ሚኒስትሪ",
       examTag12: "ብሔራዊ ፈተና",
@@ -333,6 +367,7 @@
       accountTitle: "አካውንት እና አባልነት",
       nameLbl: "ስም",
       roleLbl: "ሚና",
+      cityRowLbl: "ከተማ",
       statusLbl: "ሁኔታ",
       tierLbl: "የአገልግሎት ደረጃ",
       daysRemainLbl: "የቀሩ ቀናት",
@@ -400,6 +435,15 @@
       fullNameStudent: "Maqaa guutuu barataa",
       fullNameParent: "Maqaa guutuu maatii / guddistuu",
       phoneLabel: "Lakkoofsa bilbilaa",
+      cityLabel: "Magaalaa keessa jiraattan",
+      cityOtherBtn: "Magaalaa biraa...",
+      cityOtherPlaceholder: "Maqaa magaalaa keessanii barreessaa...",
+      cityPromptTitle: "Eessa jiraattu?",
+      cityPromptSub: "Garee qo'annoo fi barsiisaa dhihoo argachuuf magaalaa keessan tuqaa.",
+      citySaveBtn: "Magaalaa ol-kaa'i",
+      cityLaterBtn: "Booda gaafadhu",
+      cityChangeBtn: "Jijjiiri",
+      errCity: "Maaloo magaalaa keessa jiraattan filadhaa ykn barreessaa.",
       gradeLevel: "Kutaa (1–12)",
       examTag68: "Ministirii",
       examTag12: "Qormaata Biyyaalessaa",
@@ -512,6 +556,7 @@
       accountTitle: "Herrega fi Miseensummaa",
       nameLbl: "Maqaa",
       roleLbl: "Gahee",
+      cityRowLbl: "Magaalaa",
       statusLbl: "Haala",
       tierLbl: "Sadarkaa Tajaajilaa",
       daysRemainLbl: "Guyyoota Hafe",
@@ -571,6 +616,9 @@
     auth: null,
     activeTab: "library",
     regRole: "student",
+    regCity: "",
+    regCityOther: "",
+    cityPromptDismissed: false,
     regStudentGrade: "Grade 12",
     regStudentStream: "Natural",
     regStudentFormat: "Weekend Hub",
@@ -625,6 +673,10 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function cityLabel(cityObj) {
+    return cityObj[state.lang] || cityObj.en;
   }
 
   function formatGradeLabel(gradeStr) {
@@ -716,6 +768,11 @@
       renderRegistrationDynamicParts();
     }
 
+    const existingModal = document.getElementById("modalCityPrompt");
+    if (existingModal && existingModal.style.display !== "none") {
+      openCityPromptModal(existingModal.dataset.allowClose === "1");
+    }
+
     if (persist && state.token) {
       try {
         await apiFetch("/api/set-lang", { method: "POST", body: JSON.stringify({ lang }) });
@@ -795,7 +852,71 @@
     setText("btnLegalClose", "closeBtn");
   }
 
-  // ==================== REGISTRATION SCREEN ====================
+  // ==================== REGISTRATION SCREEN & CITY PICKER ====================
+  function ensureRegCityContainer() {
+    let box = document.getElementById("regCityGroup");
+    if (box) return box;
+    const form = document.getElementById("regForm");
+    if (!form) return null;
+
+    box = document.createElement("div");
+    box.id = "regCityGroup";
+    box.className = "field-group";
+
+    const anchor =
+      document.getElementById("regErrorMsg") ||
+      document.getElementById("btnSubmitReg");
+    if (anchor && anchor.parentNode === form) {
+      form.insertBefore(box, anchor);
+    } else if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(box, anchor);
+    } else {
+      form.appendChild(box);
+    }
+    return box;
+  }
+
+  function renderRegCityPicker() {
+    const box = ensureRegCityContainer();
+    if (!box) return;
+
+    box.innerHTML = `
+      <label class="field-label">${esc(t("cityLabel"))}</label>
+      <div class="btn-row" id="regCityBtns">
+        ${ETHIOPIAN_CITIES.map(
+          (c) =>
+            `<button type="button" class="btn btn-secondary btn-sm reg-city-btn ${state.regCity === c.value ? "active" : ""}" data-city="${esc(c.value)}">${esc(
+              cityLabel(c)
+            )}</button>`
+        ).join("")}
+        <button type="button" class="btn btn-secondary btn-sm reg-city-btn ${state.regCity === "OTHER" ? "active" : ""}" data-city="OTHER">${esc(
+          t("cityOtherBtn")
+        )}</button>
+      </div>
+      <div id="regCityOtherWrap" class="${state.regCity === "OTHER" ? "" : "hidden"}" style="margin-top:8px;">
+        <input id="regCityOtherInput" type="text" class="input" placeholder="${esc(t("cityOtherPlaceholder"))}" value="${esc(state.regCityOther)}" />
+      </div>
+    `;
+
+    box.querySelectorAll(".reg-city-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.regCity = btn.dataset.city;
+        renderRegCityPicker();
+        if (state.regCity === "OTHER") {
+          const inp = document.getElementById("regCityOtherInput");
+          if (inp) inp.focus();
+        }
+      });
+    });
+
+    const otherInp = document.getElementById("regCityOtherInput");
+    if (otherInp) {
+      otherInp.addEventListener("input", (e) => {
+        state.regCityOther = e.target.value;
+      });
+    }
+  }
+
   function initRegistrationScreen(firstName = "") {
     setHidden("screenLoading", true);
     setHidden("screenOutside", true);
@@ -854,6 +975,8 @@
   }
 
   function renderRegistrationDynamicParts() {
+    renderRegCityPicker();
+
     const sGrid = document.getElementById("regStudentGradeGrid");
     if (sGrid) {
       sGrid.innerHTML = renderGradeButtonsHtml(state.regStudentGrade);
@@ -964,10 +1087,20 @@
     const fullName = (document.getElementById("regName")?.value || "").trim();
     const phone = (document.getElementById("regPhone")?.value || "").trim();
     const refCode = (document.getElementById("regReferral")?.value || "").trim().toUpperCase();
+    const chosenCity =
+      state.regCity === "OTHER" ? state.regCityOther.trim() : state.regCity.trim();
 
     if (!fullName || !phone) {
       if (errEl) {
         errEl.textContent = t("errNamePhone");
+        errEl.classList.remove("hidden");
+      }
+      return;
+    }
+
+    if (!chosenCity) {
+      if (errEl) {
+        errEl.textContent = t("errCity");
         errEl.classList.remove("hidden");
       }
       return;
@@ -1025,6 +1158,7 @@
           lang: state.lang,
           full_name: fullName,
           phone: phone,
+          city: chosenCity,
           format: chosenFormat,
           referral_code: refCode,
           children: childrenPayload,
@@ -1040,6 +1174,133 @@
         submitBtn.disabled = false;
         submitBtn.textContent = t("submitReg");
       }
+    }
+  }
+
+  // ==================== EXISTING-USER CITY PROMPT MODAL ====================
+  function openCityPromptModal(allowClose = false) {
+    let modal = document.getElementById("modalCityPrompt");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "modalCityPrompt";
+      modal.style.cssText =
+        "position:fixed;inset:0;background:rgba(15,35,66,0.58);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      document.body.appendChild(modal);
+    }
+    modal.dataset.allowClose = allowClose ? "1" : "0";
+    modal.style.display = "flex";
+
+    const currentCity = (state.auth && state.auth.city) || "";
+    const isPreset = ETHIOPIAN_CITIES.some((c) => c.value === currentCity);
+
+    modal.innerHTML = `
+      <div class="panel-compact" style="width:100%;max-width:440px;max-height:86vh;overflow-y:auto;margin:0;background:#FFFFFF;border-radius:12px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,0.22);">
+        <div class="ledger-row-head" style="margin-bottom:6px;">
+          <h2 class="h2-section" style="margin:0;">${esc(t("cityPromptTitle"))}</h2>
+          ${
+            allowClose
+              ? `<button type="button" id="btnCityModalClose" class="btn btn-secondary btn-sm">${esc(t("closeBtn"))}</button>`
+              : `<button type="button" id="btnCityModalLater" class="btn btn-secondary btn-sm">${esc(t("cityLaterBtn"))}</button>`
+          }
+        </div>
+        <p class="muted-text" style="margin:0 0 12px 0;">${esc(t("cityPromptSub"))}</p>
+        <div class="btn-row" id="cityModalBtns">
+          ${ETHIOPIAN_CITIES.map(
+            (c) =>
+              `<button type="button" class="btn btn-secondary btn-sm city-pick-btn ${currentCity === c.value ? "active" : ""}" data-city="${esc(c.value)}">${esc(
+                cityLabel(c)
+              )}</button>`
+          ).join("")}
+          <button type="button" id="btnCityPickOther" class="btn btn-secondary btn-sm ${currentCity && !isPreset ? "active" : ""}">${esc(
+            t("cityOtherBtn")
+          )}</button>
+        </div>
+        <div id="cityModalOtherWrap" class="${currentCity && !isPreset ? "" : "hidden"}" style="margin-top:12px;">
+          <div class="btn-row" style="align-items:center;">
+            <input id="cityModalOtherInput" type="text" class="input" style="flex:1;" placeholder="${esc(t("cityOtherPlaceholder"))}" value="${esc(
+              currentCity && !isPreset ? currentCity : ""
+            )}" />
+            <button type="button" id="btnCityModalSaveOther" class="btn btn-primary btn-sm">${esc(t("citySaveBtn"))}</button>
+          </div>
+        </div>
+        <div id="cityModalErr" class="error-inline hidden" style="margin-top:8px;"></div>
+      </div>
+    `;
+
+    const closeModal = () => {
+      modal.style.display = "none";
+    };
+
+    const submitCityChoice = async (cityVal) => {
+      const cleaned = String(cityVal || "").trim();
+      const errBox = document.getElementById("cityModalErr");
+      if (!cleaned) {
+        if (errBox) {
+          errBox.textContent = t("errCity");
+          errBox.classList.remove("hidden");
+        }
+        return;
+      }
+      modal.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      try {
+        const res = await apiFetch("/api/set-city", {
+          method: "POST",
+          body: JSON.stringify({ city: cleaned }),
+        });
+        if (state.auth) {
+          state.auth.city = res.city || cleaned;
+          state.auth.needs_city = false;
+        }
+        state.cityPromptDismissed = true;
+        closeModal();
+        showToast(t("actionDone"));
+        if (state.activeTab === "account") {
+          renderAccountView();
+        }
+      } catch (err) {
+        modal.querySelectorAll("button").forEach((b) => (b.disabled = false));
+        if (errBox) {
+          errBox.textContent = err.message || t("errGeneric");
+          errBox.classList.remove("hidden");
+        }
+      }
+    };
+
+    modal.querySelectorAll(".city-pick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => submitCityChoice(btn.dataset.city));
+    });
+
+    const otherBtn = document.getElementById("btnCityPickOther");
+    const otherWrap = document.getElementById("cityModalOtherWrap");
+    const otherInp = document.getElementById("cityModalOtherInput");
+    if (otherBtn && otherWrap) {
+      otherBtn.addEventListener("click", () => {
+        otherWrap.classList.remove("hidden");
+        otherBtn.classList.add("active");
+        if (otherInp) otherInp.focus();
+      });
+    }
+
+    const saveOtherBtn = document.getElementById("btnCityModalSaveOther");
+    if (saveOtherBtn && otherInp) {
+      saveOtherBtn.addEventListener("click", () => submitCityChoice(otherInp.value));
+      otherInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitCityChoice(otherInp.value);
+        }
+      });
+    }
+
+    const closeBtn = document.getElementById("btnCityModalClose");
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+
+    const laterBtn = document.getElementById("btnCityModalLater");
+    if (laterBtn) {
+      laterBtn.addEventListener("click", () => {
+        state.cityPromptDismissed = true;
+        closeModal();
+      });
     }
   }
 
@@ -1086,6 +1347,10 @@
 
       await Promise.allSettled([loadProgress(), loadLibrary()]);
       await setLanguage(state.lang, false);
+
+      if (data.needs_city && !state.cityPromptDismissed) {
+        openCityPromptModal(false);
+      }
     } catch (err) {
       const outsideEl = document.getElementById("screenOutside");
       if (outsideEl) {
@@ -2183,6 +2448,13 @@
             <tr><th>${esc(t("nameLbl"))}</th><td>${esc(a.name)}</td></tr>
             <tr><th>${esc(t("roleLbl"))}</th><td>${esc(a.role === "parent" ? t("roleParent") : t("roleStudent"))}</td></tr>
             <tr><th>${esc(t("gradeWord"))}</th><td>${esc(formatGradeLabel(a.grade))}${a.stream && a.stream !== "General" ? " (" + esc(a.stream) + ")" : ""}</td></tr>
+            <tr>
+              <th>${esc(t("cityRowLbl"))}</th>
+              <td>
+                <span>${esc(a.city || "—")}</span>
+                <button type="button" id="btnEditCity" class="btn btn-secondary btn-sm" style="margin-left:8px;">${esc(t("cityChangeBtn"))}</button>
+              </td>
+            </tr>
             <tr><th>${esc(t("statusLbl"))}</th><td><span class="status-tag ${statusClass}">${esc(a.status)}</span></td></tr>
             <tr><th>${esc(t("tierLbl"))}</th><td><span class="mono-num">${esc(a.tier)}</span></td></tr>
             ${
@@ -2254,6 +2526,11 @@
         </div>
       </div>
     `;
+
+    const editCityBtn = document.getElementById("btnEditCity");
+    if (editCityBtn) {
+      editCityBtn.addEventListener("click", () => openCityPromptModal(true));
+    }
 
     const refBtn = document.getElementById("btnCopyRefCode");
     if (refBtn) {
@@ -2361,7 +2638,7 @@
     const regs = (state.adminOverview.registrations || []).filter((r) => {
       if (state.adminAccountFilter !== "ALL" && r.status !== state.adminAccountFilter) return false;
       if (state.adminAccountSearch) {
-        const hay = `${r.name} ${r.phone} ${r.grade} ${r.referral_code}`.toLowerCase();
+        const hay = `${r.name} ${r.phone} ${r.grade} ${r.city || ""} ${r.referral_code}`.toLowerCase();
         if (!hay.includes(state.adminAccountSearch.toLowerCase())) return false;
       }
       return true;
@@ -2377,7 +2654,7 @@
             <div class="ledger-row-head">
               <div>
                 <div class="doc-title">${esc(r.name)} <span class="meta-line">(${esc(r.role)})</span></div>
-                <div class="doc-meta">${esc(r.grade)} · ${esc(r.phone)} · M${r.months_paid || 0} ${r.expires_on ? "· Exp " + esc(r.expires_on) : ""}</div>
+                <div class="doc-meta">${esc(r.grade)}${r.city ? " · " + esc(r.city) : ""} · ${esc(r.phone)} · M${r.months_paid || 0} ${r.expires_on ? "· Exp " + esc(r.expires_on) : ""}</div>
               </div>
               <span class="status-tag ${r.status === "APPROVED" ? "is-pass" : r.status === "NEW" ? "is-warn" : "is-rubric"}">${esc(r.status)}</span>
             </div>
@@ -2725,7 +3002,7 @@
             )
             .join("")}
         </div>
-        <input id="admSearchInput" type="search" class="input" placeholder="Filter by name, phone, grade..." value="${esc(state.adminAccountSearch)}" />
+        <input id="admSearchInput" type="search" class="input" placeholder="Filter by name, city, phone, grade..." value="${esc(state.adminAccountSearch)}" />
         <div id="admAccountsList" class="ledger-list"></div>
       </section>
     `;
@@ -2904,7 +3181,7 @@
       titleEl.textContent = t("legalPrivacy");
       bodyEl.innerHTML = `
         <h3>1. Information Collected</h3>
-        <p>When you register in Qelal Learning, we store your Telegram user ID, Telegram username (if set), full name, phone number, selected grade/stream, preferred tutoring format, and any child profiles or referral codes you provide.</p>
+        <p>When you register in Qelal Learning, we store your Telegram user ID, Telegram username (if set), full name, phone number, city, selected grade/stream, preferred tutoring format, and any child profiles or referral codes you provide.</p>
         <h3>2. Study &amp; Assessment Activity</h3>
         <p>To power your Continue Reading history, Study Plan checklist, and Parent Analytics dashboard, the portal records documents opened, last page read, bookmarks, quiz scores, and bi-weekly tutor progress notes.</p>
         <h3>3. Parent–Child Linking</h3>
