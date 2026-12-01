@@ -168,7 +168,7 @@ def create_webapp_router(
         by_tg = {}
         all_regs = []
         for idx, row in enumerate(reg_rows, start=2):
-            r = row + [""] * (19 - len(row))
+            r = row + [""] * (20 - len(row))
             if r[6].strip():
                 ref_code = r[12].strip()
                 if not ref_code:
@@ -197,6 +197,7 @@ def create_webapp_router(
                     "format": r[16] or "Weekend Hub",
                     "lang": r[17] if r[17] in ("en", "am", "om") else "en",
                     "username": normalize_username(r[18]),
+                    "city": r[19].strip(),
                 }
                 by_tg[r[6].strip()] = rec
                 all_regs.append(rec)
@@ -281,7 +282,7 @@ def create_webapp_router(
             return {
                 "registered": True, "status": "APPROVED", "tier": "FULL", "launch_mode": launch_mode,
                 "role": "admin", "name": "Admin", "grade": "Grade 12", "stream": "Natural",
-                "phone": "", "expires_on": "", "referral_code": "QELAL-ADMIN", "referral_count": 0,
+                "phone": "", "city": "", "expires_on": "", "referral_code": "QELAL-ADMIN", "referral_count": 0,
                 "lang": "en", "children": [], "reports": [], "sibling_discount": False, "is_admin": True,
             }
 
@@ -321,6 +322,12 @@ def create_webapp_router(
         primary_grade = linked_child["grade"] if linked_child else (children[0]["grade"] if children else (rec["grade"] if rec else "Grade 12"))
         primary_stream = linked_child["stream"] if linked_child else (children[0]["stream"] if children else (rec["stream"] if rec else "General"))
 
+        city_val = rec["city"] if rec else ""
+        if not city_val and linked_child and linked_child["parent_tg_id"]:
+            p_rec = bundle["by_tg"].get(linked_child["parent_tg_id"])
+            if p_rec:
+                city_val = p_rec.get("city", "")
+
         return {
             "registered": True,
             "status": effective_status,
@@ -331,6 +338,7 @@ def create_webapp_router(
             "grade": primary_grade,
             "stream": primary_stream,
             "phone": rec["phone"] if rec else "",
+            "city": city_val,
             "expires_on": effective_expires,
             "referral_code": rec["referral_code"] if rec else "",
             "referral_count": rec["referral_count"] if rec else 0,
@@ -534,7 +542,7 @@ def create_webapp_router(
         parent_rec = None
         already_reg = False
         for rr in reg_rows[1:]:
-            rp = rr + [""] * (19 - len(rr))
+            rp = rr + [""] * (20 - len(rr))
             if rp[6].strip() == parent_tg:
                 parent_rec = rp
             if rp[6].strip() == str(tg_id):
@@ -547,9 +555,10 @@ def create_webapp_router(
             p_app = parent_rec[7] if parent_rec else ""
             p_exp = parent_rec[8] if parent_rec else ""
             p_lang = parent_rec[17] if parent_rec and parent_rec[17] in ("en", "am", "om") else "en"
+            p_city = parent_rec[19].strip() if parent_rec else ""
             reg_sheet.append_row([
                 max(1, len(reg_rows)), matched_stu[1], matched_stu[2], "", p_status, ts, str(tg_id),
-                p_app, p_exp, "0", "-1", matched_stu[3], my_code, "", "0", "student", matched_stu[4], p_lang, tg_username,
+                p_app, p_exp, "0", "-1", matched_stu[3], my_code, "", "0", "student", matched_stu[4], p_lang, tg_username, p_city,
             ])
         return parent_tg, matched_stu[1], matched_stu[2]
 
@@ -558,7 +567,7 @@ def create_webapp_router(
             return
         reg_sheet, _, _, _, _, _, _, _ = get_all_worksheets_fn()
         for idx, row in enumerate(reg_sheet.get_all_values()[1:], start=2):
-            r = row + [""] * (19 - len(row))
+            r = row + [""] * (20 - len(row))
             if r[6].strip() == str(tg_id) and normalize_username(r[18]) != tg_username:
                 reg_sheet.update_cell(idx, 19, tg_username)
                 return
@@ -637,6 +646,9 @@ def create_webapp_router(
                 except ValueError:
                     pass
 
+            city_val = access.get("city", "")
+            needs_city = (not access["is_admin"]) and (not bool(city_val.strip()))
+
             return {
                 "ok": True,
                 "registered": True,
@@ -647,6 +659,8 @@ def create_webapp_router(
                 "name": access["name"],
                 "grade": access["grade"],
                 "stream": access["stream"],
+                "city": city_val,
+                "needs_city": needs_city,
                 "lang": access.get("lang", "en"),
                 "is_admin": access["is_admin"],
                 "days_left": days_left,
@@ -681,6 +695,7 @@ def create_webapp_router(
             lang = body.get("lang") if body.get("lang") in ("en", "am", "om") else "en"
             full_name = (body.get("full_name") or "").strip()
             phone = (body.get("phone") or "").strip()
+            city = (body.get("city") or "").strip()[:60]
             prog_format = (body.get("format") or "Weekend Hub").strip()
             entered_ref = (body.get("referral_code") or "").strip().upper()
             children = body.get("children") or []
@@ -701,7 +716,7 @@ def create_webapp_router(
                 valid_ref_code, referrer_name = "", ""
                 if entered_ref:
                     for rr in reg_rows[1:]:
-                        rp = rr + [""] * (19 - len(rr))
+                        rp = rr + [""] * (20 - len(rr))
                         if rp[12].strip().upper() == entered_ref and rp[6].strip() != str(tg_id):
                             valid_ref_code = entered_ref
                             referrer_name = rp[1]
@@ -737,15 +752,17 @@ def create_webapp_router(
                     ch_fmt = ch.get("format", prog_format)
 
                     if matched_parent_row_idx:
-                        p_status, p_app, p_exp = "NEW", "", ""
+                        p_status, p_app, p_exp, p_city = "NEW", "", "", ""
                         for rr in reg_rows[1:]:
-                            rp = rr + [""] * (19 - len(rr))
+                            rp = rr + [""] * (20 - len(rr))
                             if rp[6].strip() == matched_parent_tg:
                                 p_status = rp[4].strip().upper() or "NEW"
                                 p_app = rp[7]
                                 p_exp = rp[8]
+                                p_city = rp[19].strip()
                                 break
 
+                        final_city = city or p_city
                         students_sheet.update(
                             values=[[full_name, matched_stu_s[2], matched_stu_s[3], matched_stu_s[4], matched_parent_tg, str(tg_id), phone]],
                             range_name=f"B{matched_parent_row_idx}:H{matched_parent_row_idx}",
@@ -753,7 +770,7 @@ def create_webapp_router(
                         reg_sheet.append_row([
                             next_id, full_name, matched_stu_s[2], phone, p_status, timestamp, str(tg_id),
                             p_app, p_exp, "0", "-1", matched_stu_s[3], my_ref_code, valid_ref_code, "0",
-                            "student", matched_stu_s[4], lang, tg_username,
+                            "student", matched_stu_s[4], lang, tg_username, final_city,
                         ])
                         return {
                             "valid_ref": valid_ref_code, "ref_name": referrer_name, "sibling_disc": False,
@@ -764,7 +781,7 @@ def create_webapp_router(
                     reg_sheet.append_row([
                         next_id, full_name, grade_val, phone, "NEW", timestamp, str(tg_id),
                         "", "", "0", "-1", stream_val, my_ref_code, valid_ref_code, "0",
-                        "student", ch_fmt, lang, tg_username,
+                        "student", ch_fmt, lang, tg_username, city,
                     ])
                     stu_id = f"STU-{uuid.uuid4().hex[:6].upper()}"
                     students_sheet.append_row([
@@ -784,13 +801,13 @@ def create_webapp_router(
                 reg_sheet.append_row([
                     next_id, full_name, grade_val, phone, "NEW", timestamp, str(tg_id),
                     "", "", "0", "-1", stream_val, my_ref_code, valid_ref_code, "0",
-                    "parent", prog_format, lang, tg_username,
+                    "parent", prog_format, lang, tg_username, city,
                 ])
 
                 stu_reg_by_phone = {}
                 stu_reg_by_user = {}
                 for rr in reg_rows[1:]:
-                    rp = rr + [""] * (19 - len(rr))
+                    rp = rr + [""] * (20 - len(rr))
                     r_tg = rp[6].strip()
                     if not r_tg or r_tg == str(tg_id):
                         continue
@@ -900,6 +917,7 @@ def create_webapp_router(
                 f"<b>NEW {role.upper()} REGISTRATION</b>\n\n"
                 f"<b>Name:</b> {html.escape(full_name)}\n"
                 f"<b>Phone:</b> <code>{html.escape(phone)}</code>\n"
+                f"{f'<b>City:</b> {html.escape(city)}\n' if city else ''}"
                 f"<b>TG ID:</b> <code>{tg_id}</code> | <b>Code:</b> <code>{my_ref_code}</code>\n"
                 f"{'<b>SIBLING DISCOUNT ELIGIBLE (2+ Kids)</b>\n' if res['sibling_disc'] else ''}"
                 f"{f'<b>Referred by:</b> {html.escape(res['ref_name'])} (<code>{res['valid_ref']}</code>)\n' if res['valid_ref'] else ''}\n"
@@ -937,6 +955,27 @@ def create_webapp_router(
         await asyncio.to_thread(_update)
         invalidate_reg_cache()
         return {"ok": True, "lang": lang}
+
+    @router.post("/api/set-city")
+    async def api_set_city(request: Request):
+        tg_id, _ = await require_session(request)
+        body = await request.json()
+        city = (body.get("city") or "").strip()[:60]
+        if not city:
+            raise HTTPException(status_code=400, detail="City is required")
+
+        def _update():
+            reg_sheet, _, _, _, _, _, _, _ = get_all_worksheets_fn()
+            for idx, r in enumerate(reg_sheet.get_all_values()[1:], start=2):
+                if len(r) >= 7 and r[6].strip() == str(tg_id):
+                    reg_sheet.update_cell(idx, 20, city)
+                    return True
+            return False
+
+        updated = await asyncio.to_thread(_update)
+        if updated:
+            invalidate_reg_cache()
+        return {"ok": True, "city": city}
 
     @router.get("/api/library")
     async def api_library(request: Request, refresh: bool = False):
@@ -1427,6 +1466,7 @@ def create_webapp_router(
                 "grade": rec["grade"],
                 "stream": rec["stream"],
                 "phone": rec["phone"],
+                "city": rec.get("city", ""),
                 "status": st,
                 "role": rec["role"],
                 "format": rec["format"],
@@ -1609,7 +1649,7 @@ def create_webapp_router(
             reg_sheet, _, _, _, _, _, _, _ = get_all_worksheets_fn()
             rows = reg_sheet.get_all_values()
             for idx, row in enumerate(rows[1:], start=2):
-                r = row + [""] * (19 - len(row))
+                r = row + [""] * (20 - len(row))
                 if r[6].strip() == tg_id_str:
                     if action in ("approve", "mark_paid"):
                         is_renewal = action == "mark_paid"
@@ -1638,7 +1678,7 @@ def create_webapp_router(
                         referred_by = r[13].strip().upper()
                         if prev_months == 0 and referred_by:
                             for r_idx, r_row in enumerate(rows[1:], start=2):
-                                rr = r_row + [""] * (19 - len(r_row))
+                                rr = r_row + [""] * (20 - len(r_row))
                                 if rr[12].strip().upper() == referred_by and rr[6].strip() != tg_id_str:
                                     nc = (int(rr[14]) if rr[14].isdigit() else 0) + 1
                                     reg_sheet.update_cell(r_idx, 15, str(nc))
